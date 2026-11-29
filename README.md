@@ -4,11 +4,13 @@
 
 Furbourhood is a local pet-care marketplace that matches pet owners with walkers, sitters and boarders
 based on what their pet actually needs (senior care, oral medication, anxiety and more), not on who paid
-for placement. It is my university capstone MVP: a phone-first React app that will later be packaged for
-Android with Capacitor.
+for placement. It is my university capstone MVP: a phone-first React app, hosted on the web and packaged as a signed
+Android app with Capacitor from the same code.
 
-> **Status:** connected to a Supabase backend with email log-in. Providers, pets and bookings come from the
-> database; the providers and starter pets are fictional demo data.
+> **Status:** MVP complete. Supabase backend with email log-in, bookings with Stripe test-mode checkout,
+> reviews, photo updates, certificate upload and a staff dashboard, all running in the hosted web app and the
+> signed Android app (tested on a physical phone). Providers, pets and bookings are fictional demo data, and
+> no real payments are taken.
 
 <p>
   <img src="docs/screenshots/welcome.png" width="200" alt="Welcome screen" />
@@ -41,16 +43,18 @@ Android with Capacitor.
 
 ## Tech stack
 
-React 19 · TypeScript (strict) · Vite · Tailwind CSS v4 · shadcn/ui (Radix) · React Router · Lucide icons · Supabase (auth + Postgres)
+React 19 · TypeScript (strict) · Vite · Tailwind CSS v4 · shadcn/ui (Radix) · React Router · Lucide icons · Supabase (auth, Postgres, storage, Edge Functions) · Stripe (test mode) · Capacitor 7 (Android)
 
 ## Run it locally
 
 Requires Node.js 20.19 or newer and a free [Supabase](https://supabase.com) project.
 
 1. **Set up the database.** In the Supabase dashboard, open **SQL Editor** and run, in order:
-   `supabase/migrations/0001_init.sql`, `supabase/seed.sql`, `supabase/migrations/0002_booking_requests.sql`,
-   `supabase/migrations/0003_provider_tools.sql`, `supabase/migrations/0004_availability_and_completion.sql`,
-   then `supabase/migrations/0005_reviews_and_capacity.sql`.
+   `supabase/migrations/0001_init.sql`, `supabase/seed.sql`, then the remaining migrations in number order:
+   `0002_booking_requests.sql`, `0003_provider_tools.sql`, `0004_availability_and_completion.sql`,
+   `0005_reviews_and_capacity.sql`, `0006_photo_updates.sql`, `0007_certificates.sql`,
+   `0008_platform_dashboard.sql` and `0009_local_dates.sql`. Migrations 0006 and 0007 also create the private
+   storage buckets for booking photos and certificates.
 2. **Connect the app.** Copy `.env.example` to `.env.local` and fill in the Project URL and the
    **publishable** key from **Project Settings → API Keys**. Never use the secret key here.
 3. **Run it:**
@@ -65,6 +69,10 @@ demo bookings. Supabase asks new users to confirm their email by default; for qu
 can turn that off under **Authentication → Sign In / Providers → Email**.
 
 Other scripts: `npm run typecheck` and `npm run build`.
+
+**Staff access.** The platform dashboard (`/admin`) and certificate review (`/review`) open only for staff.
+Sign up as usual, then add your user id in the SQL Editor:
+`insert into public.platform_admins (user_id) values ('<your auth user id>');`
 
 ## Payments (Stripe test mode)
 
@@ -90,6 +98,19 @@ path to `index.html`, so links to any screen work.
 3. In Supabase, **Authentication → URL Configuration**: set the Site URL to the hosted address and add
    `https://your-app.vercel.app/**` to the Redirect URLs, so confirmation emails open the app.
 
+## Android app
+
+The Android app is the same web build wrapped with [Capacitor](https://capacitorjs.com) (app id
+`ca.furbourhood.app`, min SDK 23, target SDK 35). It needs Android Studio and a JDK.
+
+1. Make sure `.env.local` (or `.env.production`) points at your Supabase project.
+2. `npm run android:sync` builds the web app and copies it into `android/`.
+3. `npm run android:open` opens the project in Android Studio. Run it on an emulator or a phone, or create a
+   signed release with **Build → Generate Signed Bundle / APK**. The signing keystore is kept out of the
+   repository.
+
+The signed release APK was built on November 21, 2026 and tested on a physical Android phone on November 28.
+
 ## Screens
 
 | Route | Screen |
@@ -105,7 +126,11 @@ path to `index.html`, so links to any screen work.
 | `/listing/availability` | Provider: block the dates they can't take bookings |
 | `/pets` | My pets and their care needs |
 | `/pets/new`, `/pets/:id/edit` | Add, edit or delete a pet |
+| `/listing/verification` | Provider: certificate upload and verification checklist |
 | `/bookings` | Bookings: Requested → Accepted → Paid → Completed |
+| `/bookings/:id/updates` | Photo updates during a booking (owner and provider only) |
+| `/bookings/:id/review` | Review a completed booking and confirm the skills used |
+| `/admin`, `/review` | Staff only: platform dashboard and certificate review |
 | `/profile` | Profile |
 | `/styleguide` | Component style guide |
 
@@ -121,8 +146,10 @@ src/
   mocks/          static demo data for the /styleguide page
   types.ts        domain types shared by the whole app
 supabase/
-  migrations/     schema and Row Level Security policies
+  migrations/     schema, Row Level Security policies and storage buckets
+  functions/      Edge Functions for Stripe test-mode checkout
   seed.sql        fictional Windsor-Essex providers, skills, rates and reviews
+android/          Capacitor Android project
 ```
 
 ## Security
@@ -148,8 +175,11 @@ makes it safe for the app to ship the publishable key.
 - [x] Certificate upload and verification checklist
 - [x] Platform dashboard (staff only) with certificate review
 - [x] Android debug build with Capacitor (runs on the emulator)
-- [ ] Signed Android release build and phone test (week of Nov 30)
-- Second release: partner listing page
+- [x] Signed Android release build (Nov 21) and test on a physical phone (Nov 28)
+- [x] Usability test with nine participants (mean SUS score 81.1)
+
+Second release: partner listing page, in-app messaging, more search filters, live GPS walk tracking and
+live payments.
 
 ## Notes
 
