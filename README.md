@@ -4,7 +4,7 @@
 
 Furbourhood is a local pet-care marketplace that matches pet owners with walkers, sitters and boarders
 based on what their pet actually needs (senior care, oral medication, anxiety and more), not on who paid
-for placement. It is my university capstone MVP: a phone-first React app, hosted on the web and packaged as a signed
+for placement. It is our university capstone MVP: a phone-first React app, hosted on the web and packaged as a signed
 Android app with Capacitor from the same code.
 
 > **Status:** MVP complete. Supabase backend with email log-in, bookings with Stripe test-mode checkout,
@@ -22,6 +22,13 @@ Android app with Capacitor from the same code.
   <img src="docs/screenshots/pets.png" width="200" alt="My pets with care needs" />
   <img src="docs/screenshots/bookings.png" width="200" alt="Bookings with status chips" />
 </p>
+
+## Try it
+
+- **Web app:** [furbourhood.vercel.app](https://furbourhood.vercel.app), best opened on a phone.
+- **Android app:** the signed `app-release.apk` (Android 6.0 or later) is submitted with the final report.
+- **Demo log-ins:** an owner account and a provider account are listed in the final report (Appendix J).
+- **Test payments:** card `4242 4242 4242 4242`, any future date and any CVC. No real payments are taken.
 
 ## Highlights
 
@@ -180,6 +187,11 @@ makes it safe for the app to ship the publishable key.
 
 Second release: partner listing page, in-app messaging, more search filters, live GPS walk tracking and
 live payments.
+
+## Team
+
+Jagjyot Singh and Caroline Caovila Todeschini, Master of Engineering Management, University of Windsor.
+GENG-8040 MEM Capstone Project, Fall 2026, supervised by Dr. Darwish Alami.
 
 ## Notes
 
